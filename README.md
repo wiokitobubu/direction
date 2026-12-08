@@ -10,12 +10,16 @@ Simulateur pédagogique interactif de la chaîne de mesure de l’angle de direc
 
 ## Utilisation
 
-1. Téléchargez **`simulateur_angle_direction.html`** (page *Releases* du dépôt, ou bouton *Code → Download ZIP*).
-2. Double-cliquez dessus : il s’ouvre dans le navigateur (Chrome, Edge, Firefox, Safari).
+Deux façons, au choix, depuis la page [*Releases*](../../releases/latest) du dépôt :
 
-Rien à installer, aucune connexion nécessaire : tout tient dans ce fichier unique (HTML, CSS et JavaScript, sans dépendance externe). Il fonctionne sur ordinateur, tablette et téléphone.
+**Application Windows** — téléchargez **`Simulateur-direction-…-windows.exe`** et double-cliquez. Le simulateur s’ouvre dans sa propre fenêtre, en plein écran du bureau. Rien à installer ; le premier lancement prend quelques secondes.
+Comme le programme n’est pas signé, Windows peut afficher « Windows a protégé votre ordinateur » : cliquez sur *Informations complémentaires*, puis *Exécuter quand même*.
 
-Pour la soutenance : touche **F** pour le plein écran, **?** pour l’aide, et le [guide de démonstration](docs/GUIDE_SOUTENANCE.md) pas à pas.
+**Navigateur (tous systèmes)** — téléchargez **`simulateur_angle_direction.html`** et double-cliquez : il s’ouvre dans Chrome, Edge, Firefox ou Safari. Tout tient dans ce fichier unique (HTML, CSS et JavaScript, sans dépendance externe) ; il fonctionne sur ordinateur, tablette et téléphone.
+
+Aucune connexion n’est nécessaire dans les deux cas. Les captures PNG et les exports CSV vont dans le dossier *Téléchargements*.
+
+Pour la soutenance : **F** (ou **F11** dans l’application) pour le plein écran, **?** pour l’aide, et le [guide de démonstration](docs/GUIDE_SOUTENANCE.md) pas à pas. Dans l’application Windows, **Ctrl +** / **Ctrl −** / **Ctrl 0** règlent la taille de l’affichage et **F5** remet la simulation à zéro.
 
 ## Les modules
 
@@ -89,10 +93,13 @@ Tout est dans `simulateur_angle_direction.html`, commenté en français et déco
 
 ```
 simulateur_angle_direction.html   le livrable (fichier unique)
+bureau/                           application Windows : fenêtre Electron autour du même fichier
 docs/                             cahier des charges, guide de soutenance, modèle, captures
-tests/                            tests du noyau et tests dans Chrome
-outils/captures.mjs               régénère les captures de docs/images
+tests/                            tests du noyau, dans Chrome et de l’application
+outils/                           captures de docs/images, icône de l’application
 ```
+
+L’application Windows (`bureau/main.js`) ne contient aucune logique du simulateur : elle ouvre le fichier HTML, inchangé, dans une fenêtre, enregistre les exports dans *Téléchargements* et ajoute les raccourcis F11, Ctrl + / − / 0 et F5. Elle est construite par GitHub sur une machine Windows (`cd bureau && npm ci && npm run construire`).
 
 ## Tests
 
@@ -105,9 +112,10 @@ npm test
 
 - `tests/noyau.test.mjs` — 48 tests du noyau : physique du capteur, quantification, CRC-8 et CRC-15 (valeurs de contrôle normalisées), bourrage de bits, codage de la trame, arbitrage, vernier, compteur de tours, pannes et DTC, coupure d’alimentation, export CSV, quiz.
 - `tests/navigateur.test.mjs` — 20 tests dans Chrome : structure de la page, critères d’acceptation du cahier des charges, exports PNG et CSV, quiz, fonctionnement hors ligne (aucune requête réseau), affichage sur ordinateur, tablette et téléphone, fluidité.
+- `tests/application.test.mjs` — 5 tests de l’application de bureau dans une vraie fenêtre : ouverture, modules, exports enregistrés sur le disque, plein écran F11, zoom, aucune navigation vers l’extérieur. Ils s’exécutent sur l’exécutable Windows construit (`APPLICATION_EXE=…`) ou depuis les sources (`APPLICATION_DOSSIER=bureau`, après `cd bureau && npm ci`).
 
-Les tests tournent aussi automatiquement sur GitHub à chaque envoi (onglet *Actions*).
+Les tests tournent aussi automatiquement sur GitHub à chaque envoi (onglet *Actions*) : sur Linux pour le noyau et Chrome, puis sur Windows, où l’exécutable est construit, testé dans une fenêtre et lancé en mode autotest (`--autotest=resultat.json`).
 
 ## Publier une nouvelle version
 
-Créer un tag `vX.Y.Z` et l’envoyer (`git tag v1.0.1 && git push origin v1.0.1`) : si les tests passent, GitHub publie une *Release* avec le fichier HTML et le cahier des charges en pièces jointes.
+Mettre le numéro à jour (constante `VERSION` du fichier HTML, `package.json` et `bureau/package.json`), créer un tag `vX.Y.Z` et l’envoyer (`git tag v1.1.1 && git push origin v1.1.1`) : si tous les tests passent, GitHub publie une *Release* avec l’application Windows, le fichier HTML et le cahier des charges.

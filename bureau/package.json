@@ -1,0 +1,41 @@
+{
+  "name": "simulateur-direction",
+  "productName": "Simulateur de direction",
+  "version": "1.1.0",
+  "description": "Simulateur d'angle de direction — Groupe 6 · Châssis · ECU de direction assistée",
+  "author": "Groupe 6 · Châssis",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "preparer": "node preparer.mjs",
+    "demarrer": "npm run preparer && electron .",
+    "construire": "npm run preparer && electron-builder --win portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "44.11.5",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "fr.groupe6.simulateur-direction",
+    "productName": "Simulateur de direction",
+    "copyright": "Groupe 6 · Châssis",
+    "directories": {
+      "output": "dist",
+      "buildResources": "ressources"
+    },
+    "files": [
+      "main.js",
+      "simulateur_angle_direction.html",
+      "package.json"
+    ],
+    "asar": true,
+    "electronLanguages": ["fr", "en-US"],
+    "win": {
+      "target": [{ "target": "portable", "arch": ["x64"] }],
+      "icon": "ressources/icone.png"
+    },
+    "portable": {
+      "artifactName": "Simulateur-direction-${version}-windows.exe"
+    }
+  }
+}

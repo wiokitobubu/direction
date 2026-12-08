@@ -4,8 +4,9 @@ Un déroulé d’environ dix minutes, module par module, avec ce qu’il faut fa
 
 ## Avant de commencer
 
-- Ouvrir `simulateur_angle_direction.html` dans Chrome ou Edge, **sans connexion si besoin**.
-- Touche **F** : plein écran. Touche **?** puis *Taille du texte : Grande* si la salle est grande.
+- Sous Windows, lancer **`Simulateur-direction-…-windows.exe`** (quelques secondes au premier lancement) ; sinon ouvrir `simulateur_angle_direction.html` dans Chrome ou Edge. Aucune connexion n’est nécessaire.
+- Plein écran : **F11** dans l’application (ou **F** dans les deux cas). Si la salle est grande : **Ctrl +** dans l’application, ou touche **?** puis *Taille du texte : Grande*.
+- Faire un essai sur l’ordinateur de la salle avant la soutenance (premier lancement, message de Windows éventuel, projecteur).
 - Une télécommande de présentation fonctionne : **Page ↓ / Page ↑** changent de module.
 - Pour repartir de zéro à tout moment : recharger la page (F5).
 

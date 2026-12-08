@@ -29,21 +29,72 @@ jobs:
       - name: Tests dans Chrome
         run: npm run test:navigateur
 
+  windows:
+    name: Application Windows
+    needs: tests
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'   # application non signée
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installer les outils de test
+        run: npm ci
+      - name: Construire l’exécutable
+        working-directory: bureau
+        run: |
+          npm ci
+          node node_modules/electron/install.js
+          npm run construire
+          Get-ChildItem dist -File | Format-Table Name, Length
+      - name: Tester l’application dans une vraie fenêtre
+        env:
+          APPLICATION_EXE: ${{ github.workspace }}\bureau\dist\win-unpacked\Simulateur de direction.exe
+        run: npm run test:application
+      - name: Autotest de l’exécutable portable
+        run: |
+          $exe = Get-ChildItem bureau/dist -Filter 'Simulateur-direction-*.exe' | Select-Object -First 1
+          if (-not $exe) { Write-Error 'exécutable introuvable'; exit 1 }
+          $resultat = Join-Path $env:RUNNER_TEMP 'autotest.json'
+          Start-Process -FilePath $exe.FullName -ArgumentList "--autotest=$resultat" | Out-Null
+          for ($i = 0; $i -lt 240 -and -not (Test-Path $resultat); $i++) { Start-Sleep -Seconds 1 }
+          if (-not (Test-Path $resultat)) { Write-Error 'aucun résultat d’autotest après 4 minutes'; exit 1 }
+          Start-Sleep -Seconds 2
+          Get-Content $resultat -Raw
+          $r = Get-Content $resultat -Raw | ConvertFrom-Json
+          if (-not $r.ok) { Write-Error 'autotest en échec'; exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: application-windows
+          path: bureau/dist/Simulateur-direction-*.exe
+          if-no-files-found: error
+
   publication:
     name: Publier la version
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: tests
+    needs: [tests, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write  # pour créer la Release
     steps:
       - uses: actions/checkout@v4
-      - name: Créer la Release avec le fichier HTML et le cahier des charges
+      - uses: actions/download-artifact@v4
+        with:
+          name: application-windows
+          path: windows
+      - name: Créer la Release (fichier HTML, application Windows, cahier des charges)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
             simulateur_angle_direction.html \
+            windows/Simulateur-direction-*.exe \
             docs/cahier_des_charges.pdf \
             --title "Simulateur d’angle de direction $GITHUB_REF_NAME" \
             --notes-file docs/NOTES_VERSION.md

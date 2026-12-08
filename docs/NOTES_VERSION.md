@@ -2,7 +2,16 @@
 
 Simulateur pédagogique de la chaîne de mesure de l’angle de direction, du capteur à effet Hall jusqu’à la trame CAN.
 
-**Pour l’utiliser :** téléchargez `simulateur_angle_direction.html` ci-dessous et ouvrez-le dans un navigateur (Chrome, Edge, Firefox, Safari). Rien à installer, aucune connexion nécessaire.
+### Télécharger
+
+- **Windows : `Simulateur-direction-…-windows.exe`** — l’application dans sa propre fenêtre. Double-cliquez : rien à installer, aucune connexion nécessaire. Le premier lancement prend quelques secondes.
+- **Tous systèmes : `simulateur_angle_direction.html`** — le même simulateur, à ouvrir dans un navigateur (Chrome, Edge, Firefox, Safari).
+
+Au premier lancement de l’application Windows, Windows peut afficher « Windows a protégé votre ordinateur », car le programme n’est pas signé : cliquez sur *Informations complémentaires*, puis sur *Exécuter quand même*.
+
+Dans l’application : **F11** plein écran (Échap pour sortir), **Ctrl +** / **Ctrl −** / **Ctrl 0** taille de l’affichage, **F5** remise à zéro. Les captures PNG et les exports CSV vont dans le dossier *Téléchargements*.
+
+### Contenu
 
 - **01 Capteur** : aimant tournant, quatre éléments Hall, Bx/By, atan2, bruit, offset, excentricité.
 - **02 Données** : code 12 ou 14 bits, définition du zéro, angle signé, indicateur de validité.
