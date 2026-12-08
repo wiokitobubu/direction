@@ -55,31 +55,8 @@ jobs:
           $liste = (Get-ChildItem dist -File | ForEach-Object { "$($_.Name) ($([math]::Round($_.Length / 1MB, 1)) Mo)" }) -join ' · '
           $appli = (Get-ChildItem dist/win-unpacked -Filter *.exe | ForEach-Object Name) -join ' · '
           Write-Output "::notice title=Fichiers construits::$liste — application : $appli"
-      - name: Tester l’application dans une vraie fenêtre
-        run: |
-          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-          $exe = Get-ChildItem bureau/dist/win-unpacked -Filter *.exe | Where-Object Name -notlike 'Uninstall*' | Select-Object -First 1
-          $env:APPLICATION_EXE = $exe.FullName
-          node --test tests/application.test.mjs 2>&1 | Tee-Object -Variable sortie
-          $code = $LASTEXITCODE
-          $resume = ($sortie | Select-String -Pattern '(tests|pass|fail|skipped) \d+\s*$' | ForEach-Object { $_.Matches[0].Value.Trim() }) -join ' · '
-          Write-Output "::notice title=Tests de l’application ($($exe.Name))::$resume"
-          if ($code -ne 0) { Write-Output "::error title=Tests de l’application::$((($sortie | Select-String -Pattern 'not ok|Error|failing') | Select-Object -First 8) -join ' | ')"; exit 1 }
-          if ($resume -notmatch 'pass 5') { Write-Output '::error::les 5 tests de l’application ne se sont pas tous exécutés'; exit 1 }
-      - name: Autotest de l’exécutable portable
-        run: |
-          $exe = Get-ChildItem bureau/dist -File -Filter *.exe | Select-Object -First 1
-          if (-not $exe) { Write-Output '::error::aucun exécutable dans bureau/dist'; exit 1 }
-          $resultat = Join-Path $env:RUNNER_TEMP 'autotest.json'
-          Start-Process -FilePath $exe.FullName -ArgumentList "--autotest=$resultat"
-          for ($i = 0; $i -lt 240 -and -not (Test-Path $resultat); $i++) { Start-Sleep -Seconds 1 }
-          if (-not (Test-Path $resultat)) { Write-Output "::error::$($exe.Name) : aucun résultat d’autotest après 4 minutes"; exit 1 }
-          Start-Sleep -Seconds 2
-          $json = Get-Content $resultat -Raw
-          $r = $json | ConvertFrom-Json
-          $ligne = ($json -replace '\s+', ' ')
-          if (-not $r.ok) { Write-Output "::error title=Autotest de $($exe.Name)::$ligne"; exit 1 }
-          Write-Output "::notice title=Autotest de $($exe.Name)::$ligne"
+      - name: Tester l’application (vraie fenêtre) et l’exécutable portable (autotest)
+        run: node outils/verifier-application.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: application-windows
