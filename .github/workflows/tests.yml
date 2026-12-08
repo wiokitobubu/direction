@@ -1,0 +1,49 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Noyau et navigateur
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installer les outils de test
+        run: npm ci
+      - name: Vérifier Google Chrome
+        run: google-chrome --version
+      - name: Tests du noyau
+        run: npm run test:noyau
+      - name: Tests dans Chrome
+        run: npm run test:navigateur
+
+  publication:
+    name: Publier la version
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # pour créer la Release
+    steps:
+      - uses: actions/checkout@v4
+      - name: Créer la Release avec le fichier HTML et le cahier des charges
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            simulateur_angle_direction.html \
+            docs/cahier_des_charges.pdf \
+            --title "Simulateur d’angle de direction $GITHUB_REF_NAME" \
+            --notes-file docs/NOTES_VERSION.md

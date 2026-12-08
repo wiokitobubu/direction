@@ -1,0 +1,19 @@
+{
+  "name": "simulateur-angle-direction",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simulateur pédagogique de la mesure d'angle de direction : capteur à effet Hall, chaîne ECU, trame CAN, limites multi-tours, diagnostic.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:noyau": "node --test tests/noyau.test.mjs",
+    "test:navigateur": "node --test tests/navigateur.test.mjs",
+    "captures": "node outils/captures.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
